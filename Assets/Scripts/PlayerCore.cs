@@ -30,7 +30,7 @@ public class PlayerCore : MonoBehaviour
             end_pos.z = 0f;
 
             dir = (start_pos - end_pos).normalized;
-            float distance = Mathf.Clamp(Vector3.Distance(start_pos, end_pos), -300f, 300f);
+            float distance = Mathf.Lerp(1f, 5f, Mathf.Abs(Vector3.Distance(start_pos, end_pos)) / 300f);
            // Debug.Log("Distance: " + distance);
             player_rb.AddForce(dir * Time.deltaTime * throw_force * distance, ForceMode.VelocityChange);
         }
