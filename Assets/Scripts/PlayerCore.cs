@@ -1,3 +1,5 @@
+using System;
+using System.Drawing;
 using Unity.VisualScripting;
 using UnityEngine;
 public enum PlayerStates {None, FreeMove, Frozen}
@@ -14,25 +16,96 @@ public class PlayerCore : MonoBehaviour
     [SerializeField] private Vector3 start_pos;
     [SerializeField] private Vector3 end_pos;
     Vector3 dir;
+    Vector3 stretch_pos;
 
+    [Header("Arrow")]
+    [SerializeField] private Transform arrow;
+    [SerializeField] private Transform arrow_prefab;
+   // [SerializeField] private Transform real_arrow;
+
+    [Header("Raycasting")]
+    [SerializeField] private float raycast_dist;
+    int ground_mask;
+
+    void Awake()
+    {
+        ground_mask = 1 << LayerMask.NameToLayer("Ground");
+    }
 
     void Update()
     {
+        PlayerInputs();
+    }
+    
+    RaycastHit? RaycastAt()
+    {
+        RaycastHit raycast;
+
+        if (Physics.Raycast(transform.position, -Vector3.up, out raycast, raycast_dist, ground_mask))
+        {
+            return raycast;
+        }
+
+        return null;
+    }
+
+    [SerializeField] private float negative_x;
+    [SerializeField] private float pos_x;
+
+    void PlayerInputs()
+    {
+        try
+        {
+            RaycastHit grounded = (RaycastHit)RaycastAt();
+        }
+        catch (Exception)
+        {
+            return;
+        }
+        
         if (Input.GetMouseButtonDown(0))
         {
-            start_pos = Input.mousePosition;
+            arrow = Instantiate(arrow_prefab);
+
+            Vector3 curr_pos = Input.mousePosition;
+            curr_pos.z = 15f;
+
+            end_pos = Camera.main.ScreenToWorldPoint(curr_pos);
+
+            dir = -(end_pos - transform.position);
+            dir.z = 0f;
+            dir.y *= 3f;
+            dir.Normalize();
+
+            arrow.transform.rotation = Quaternion.LookRotation(dir);
         }
+
+        if (Input.GetMouseButton(0))
+        {
+            try
+            {
+                arrow.transform.position = transform.position + (dir);
+            }
+            catch (Exception)
+            {
+                
+            }
+        }
+
         if (Input.GetMouseButtonUp(0))
         {
-            end_pos = Input.mousePosition;
+            player_rb.linearVelocity = Vector3.zero;
+            stretch_pos = Input.mousePosition;
+            stretch_pos.z = 15f;
+            Vector3 world_stretch = Camera.main.ScreenToWorldPoint(stretch_pos);
+            world_stretch.z = 15f;
 
-            start_pos.z = 0f;
-            end_pos.z = 0f;
+            float diff = Vector3.Distance(end_pos, world_stretch);
+            float distance = Mathf.Lerp(1f, 15f, Mathf.Abs(diff) / 5f);
+            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * distance, 15f);
 
-            dir = (start_pos - end_pos).normalized;
-            float distance = Mathf.Lerp(1f, 5f, Mathf.Abs(Vector3.Distance(start_pos, end_pos)) / 300f);
-           // Debug.Log("Distance: " + distance);
-            player_rb.AddForce(dir * Time.deltaTime * throw_force * distance, ForceMode.VelocityChange);
+            player_rb.AddForce(max_throw, ForceMode.VelocityChange);
+           // Destroy(arrow.gameObject);
         }
     }
 }
