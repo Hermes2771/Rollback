@@ -1,16 +1,20 @@
 using UnityEngine;
 using DG.Tweening;
-
-public class CameraController6 : MonoBehaviour
+public enum CameraState {None, Locked, Unlocked}
+public class CameraController : MonoBehaviour
 {
     [SerializeField] private Transform target;
     [SerializeField] private Vector3 offset;
     [SerializeField] private float move_delay;
     [SerializeField] private float look_delay;
+    public CameraState state;
 
     void FixedUpdate()
     {
-        FollowTarget();
+        if (state == CameraState.Locked)
+        {
+            FollowTarget();
+        }
     }
 
     void FollowTarget()

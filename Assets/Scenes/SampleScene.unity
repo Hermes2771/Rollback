@@ -6996,6 +6996,7 @@ MonoBehaviour:
   offset: {x: 0, y: 0, z: -15}
   move_delay: 0.7
   look_delay: 0.1
+  state: 1
 --- !u!43 &491912784
 Mesh:
   m_ObjectHideFlags: 0
@@ -9467,8 +9468,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9491,11 +9492,11 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 5.19
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -9524,7 +9525,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -91.41327, y: 0, z: -64.12598, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -9641,7 +9642,7 @@ Transform:
   m_GameObject: {fileID: 1290990275}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 106.5, y: 7.77, z: -1.13}
+  m_LocalPosition: {x: 106.5, y: 6.07, z: -1.13}
   m_LocalScale: {x: 61.89843, y: 2.3, z: 4.1473}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9660,6 +9661,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level_handler: {fileID: 638111133}
+  splash: {fileID: 4451844936123214195, guid: 0b6fb14adc62c0f47832514b72c6a69c, type: 3}
 --- !u!1 &1312927651
 GameObject:
   m_ObjectHideFlags: 0
@@ -10394,7 +10396,7 @@ ParticleSystem:
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
-    m_Scale: {x: 9.53, y: 4.4, z: 1}
+    m_Scale: {x: 14.64, y: 4.4, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
     m_MeshNormalOffset: 0
@@ -14487,7 +14489,7 @@ Transform:
   m_GameObject: {fileID: 1312927651}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 125.49, y: 6.11, z: -0.11}
+  m_LocalPosition: {x: 122.15, y: 6.11, z: -0.11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15605,7 +15607,7 @@ Transform:
   m_GameObject: {fileID: 1754470866}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 75.5, y: 0.2, z: 1.5}
+  m_LocalPosition: {x: 75.5, y: -0.57, z: 1.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22037,7 +22039,7 @@ GameObject:
   - component: {fileID: 2020254369}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -22100,7 +22102,7 @@ Transform:
   m_GameObject: {fileID: 2020254368}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.34, y: 3.01, z: 0}
+  m_LocalPosition: {x: 61.4, y: 18, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22475,7 +22477,7 @@ GameObject:
   - component: {fileID: 2075980209}
   m_Layer: 0
   m_Name: Sphere
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 1
