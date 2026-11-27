@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 public enum PlayerStates {None, FreeMove, Frozen}
 
 public class PlayerCore : MonoBehaviour
@@ -64,33 +65,14 @@ public class PlayerCore : MonoBehaviour
             return;
         }
         
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButton(0) && arrow == null)
         {
-            if (arrow != null)
-            {
-                Destroy(arrow.gameObject);
-            }
-            else
-            
-            Debug.Log("Ran!");  
-
-            arrow = Instantiate(arrow_prefab);
-
-            Vector3 curr_pos = Input.mousePosition;
-            curr_pos.z = 15f;
-
-            end_pos = Camera.main.ScreenToWorldPoint(curr_pos);
-
-            dir = -(end_pos - transform.position);
-            dir.z = 0f;
-            dir.y *= 2f;
-            dir.Normalize();
-
-            arrow.transform.rotation = Quaternion.LookRotation(dir);
+            CreateArrow();
         }
 
         if (Input.GetMouseButton(0))
         {
+
             try
             {
                 arrow.transform.position = transform.position + (dir * 3f);
@@ -106,8 +88,22 @@ public class PlayerCore : MonoBehaviour
                 
             }
         }
+        else
+        {
+            if (arrow != null)
+            {
+                try
+                {
+                    Destroy(arrow.gameObject);
+                }
+                catch (Exception)
+                {
+                    
+                }
+            }
+        }
 
-        if (Input.GetMouseButtonUp(0))
+        if (Input.GetMouseButtonUp(0) || Mouse.current.leftButton.wasReleasedThisFrame)
         {
             Destroy(arrow.gameObject);
             player_rb.linearVelocity = Vector3.zero;
@@ -116,5 +112,27 @@ public class PlayerCore : MonoBehaviour
             player_rb.AddForce(max_throw, ForceMode.VelocityChange);
             dir = Vector3.zero;
         }
+    }
+
+    void CreateArrow()
+    {
+        if (arrow != null)
+        {
+            Destroy(arrow.gameObject);
+        }
+
+        arrow = Instantiate(arrow_prefab);
+
+        Vector3 curr_pos = Input.mousePosition;
+        curr_pos.z = 15f;
+
+        end_pos = Camera.main.ScreenToWorldPoint(curr_pos);
+
+        dir = -(end_pos - transform.position);
+        dir.z = 0f;
+        dir.y *= 2f;
+        dir.Normalize();
+
+        arrow.transform.rotation = Quaternion.LookRotation(dir);
     }
 }
