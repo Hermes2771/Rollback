@@ -16,6 +16,7 @@ public class PlayerCore : MonoBehaviour
     [SerializeField] private Vector3 start_pos;
     [SerializeField] private Vector3 end_pos;
     Vector3 dir;
+    float diff;
     Vector3 stretch_pos;
 
     [Header("Arrow")]
@@ -65,6 +66,14 @@ public class PlayerCore : MonoBehaviour
         
         if (Input.GetMouseButtonDown(0))
         {
+            if (arrow != null)
+            {
+                Destroy(arrow.gameObject);
+            }
+            else
+            
+            Debug.Log("Ran!");  
+
             arrow = Instantiate(arrow_prefab);
 
             Vector3 curr_pos = Input.mousePosition;
@@ -74,7 +83,7 @@ public class PlayerCore : MonoBehaviour
 
             dir = -(end_pos - transform.position);
             dir.z = 0f;
-            dir.y *= 3f;
+            dir.y *= 2f;
             dir.Normalize();
 
             arrow.transform.rotation = Quaternion.LookRotation(dir);
@@ -84,7 +93,13 @@ public class PlayerCore : MonoBehaviour
         {
             try
             {
-                arrow.transform.position = transform.position + (dir);
+                arrow.transform.position = transform.position + (dir * 3f);
+                stretch_pos = Input.mousePosition;
+                stretch_pos.z = 15f;
+
+                Vector3 world_stretch = Camera.main.ScreenToWorldPoint(stretch_pos);
+                diff = Vector3.Distance(end_pos, world_stretch);
+                arrow.localScale = Vector3.Lerp(arrow_prefab.localScale, new Vector3(18.3f, 91f, 40f), Mathf.Lerp(0f, 1f, Mathf.Abs(diff) / 7f));
             }
             catch (Exception)
             {
@@ -94,18 +109,12 @@ public class PlayerCore : MonoBehaviour
 
         if (Input.GetMouseButtonUp(0))
         {
+            Destroy(arrow.gameObject);
             player_rb.linearVelocity = Vector3.zero;
-            stretch_pos = Input.mousePosition;
-            stretch_pos.z = 15f;
-            Vector3 world_stretch = Camera.main.ScreenToWorldPoint(stretch_pos);
-            world_stretch.z = 15f;
-
-            float diff = Vector3.Distance(end_pos, world_stretch);
-            float distance = Mathf.Lerp(1f, 15f, Mathf.Abs(diff) / 5f);
-            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * distance, 15f);
+            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * Mathf.Lerp(1f, 15f, Mathf.Abs(diff) / 7), 15f);
 
             player_rb.AddForce(max_throw, ForceMode.VelocityChange);
-           // Destroy(arrow.gameObject);
+            dir = Vector3.zero;
         }
     }
 }
