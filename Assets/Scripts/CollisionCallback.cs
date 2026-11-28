@@ -8,11 +8,13 @@ public class CollisionCallback : MonoBehaviour
 
     void OnTriggerEnter(Collider v)
     {
+        if (!v.transform.CompareTag("Player")) return;
         on_coll.Invoke();
     }
 
     void OnTriggerExit(Collider v)
     {
+        if (!v.transform.CompareTag("Player")) return;
         on_exit.Invoke();
     }
 }

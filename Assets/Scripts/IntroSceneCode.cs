@@ -119,7 +119,7 @@ public class IntroSceneCode : MonoBehaviour
 
     public void BeginGame()
     {
-        GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("SampleScene");
+        GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("Level1");
     }
 }
 

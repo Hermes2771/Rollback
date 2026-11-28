@@ -22,4 +22,14 @@ public class CameraController : MonoBehaviour
         transform.DOMove(target.position + offset, move_delay);
         transform.DOLookAt(target.position, look_delay);
     }
+    
+    public void LockCamera()
+    {
+        state = CameraState.Locked;
+    }
+
+    public void UnlockCamera()
+    {
+        state = CameraState.Unlocked;
+    }
 }
