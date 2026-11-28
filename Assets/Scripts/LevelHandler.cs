@@ -8,6 +8,14 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private TMP_Text timer_label;
     float time;
 
+    [Header("Component References")]
+    [SerializeField] private LoadingScreenCore lsc;
+
+    void Awake()
+    {
+        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+    }
+
     void Update()
     {
         if (level_frozen) return;
@@ -21,6 +29,6 @@ public class LevelHandler : MonoBehaviour
     }
     public void RestartLevel()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
+        lsc.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

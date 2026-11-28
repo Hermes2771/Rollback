@@ -34,7 +34,7 @@ public class LavaCollider : MonoBehaviour
 
             player_rb.isKinematic = true;
 
-            hit.DOMove(hit.position + (velocity * 10f), 2f).OnComplete(delegate
+            hit.DOMove(hit.position + (velocity * 10f), 1f).OnComplete(delegate
             {
                 level_handler.RestartLevel();
             });

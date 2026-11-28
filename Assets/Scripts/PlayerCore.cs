@@ -51,29 +51,25 @@ public class PlayerCore : MonoBehaviour
         return null;
     }
 
-    [SerializeField] private float negative_x;
-    [SerializeField] private float pos_x;
-
     void PlayerInputs()
     {
         try
         {
             RaycastHit grounded = (RaycastHit)RaycastAt();
-
-            if (Input.GetMouseButton(0) && arrow == null)
-            {
-                CreateArrow();
-            }
         }
         catch (Exception)
         {
-            
+            return;
+        }
+
+        if (Input.GetMouseButton(0))
+        {
+            CreateArrow();
         }
         
 
         if (Input.GetMouseButton(0))
         {
-
             try
             {
                 arrow.transform.position = transform.position + (dir * 3f);
@@ -106,12 +102,20 @@ public class PlayerCore : MonoBehaviour
 
         if (Input.GetMouseButtonUp(0) || Mouse.current.leftButton.wasReleasedThisFrame)
         {
-            Destroy(arrow.gameObject);
             player_rb.linearVelocity = Vector3.zero;
             Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * Mathf.Lerp(1f, 15f, Mathf.Abs(diff) / 7), 15f);
 
             player_rb.AddForce(max_throw, ForceMode.VelocityChange);
             dir = Vector3.zero;
+            
+            try
+            {
+                Destroy(arrow.gameObject);
+            }
+            catch (Exception)
+            {
+                
+            }
         }
     }
 
@@ -123,13 +127,14 @@ public class PlayerCore : MonoBehaviour
         }
 
         arrow = Instantiate(arrow_prefab);
-
+/* 
         Vector3 curr_pos = Input.mousePosition;
         curr_pos.z = 15f;
 
         end_pos = Camera.main.ScreenToWorldPoint(curr_pos);
-
-        dir = -(end_pos - transform.position);
+ */
+        end_pos = Camera.main.WorldToScreenPoint(transform.position);
+        dir = -(Input.mousePosition - end_pos);
         dir.z = 0f;
         dir.y *= 2f;
         dir.Normalize();
