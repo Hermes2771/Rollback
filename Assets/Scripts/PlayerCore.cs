@@ -59,16 +59,17 @@ public class PlayerCore : MonoBehaviour
         try
         {
             RaycastHit grounded = (RaycastHit)RaycastAt();
+
+            if (Input.GetMouseButton(0) && arrow == null)
+            {
+                CreateArrow();
+            }
         }
         catch (Exception)
         {
-            return;
+            
         }
         
-        if (Input.GetMouseButton(0) && arrow == null)
-        {
-            CreateArrow();
-        }
 
         if (Input.GetMouseButton(0))
         {

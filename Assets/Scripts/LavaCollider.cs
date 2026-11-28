@@ -26,15 +26,15 @@ public class LavaCollider : MonoBehaviour
         if (hit.CompareTag("Player"))
         {
             Vector3 velocity = player_rb.linearVelocity;
+            camera_ctrl.state = CameraState.Unlocked;
 
             ParticleSystem splash_sfx = Instantiate(splash);
             splash_sfx.transform.position = player_rb.position;
             splash_sfx.Play();
 
             player_rb.isKinematic = true;
-            camera_ctrl.state = CameraState.Unlocked;
 
-            hit.DOMove(hit.position + (velocity * 10f), 1.5f).OnComplete(delegate
+            hit.DOMove(hit.position + (velocity * 10f), 2f).OnComplete(delegate
             {
                 level_handler.RestartLevel();
             });
