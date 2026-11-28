@@ -43,6 +43,7 @@ public class PlayerCore : MonoBehaviour
     {
         RaycastHit raycast;
 
+        //Debug.DrawRay(transform.position, -Vector3.up * raycast_dist, UnityEngine.Color.red, 5f);
         if (Physics.Raycast(transform.position, -Vector3.up, out raycast, raycast_dist, ground_mask))
         {
             return raycast;
@@ -56,9 +57,15 @@ public class PlayerCore : MonoBehaviour
         try
         {
             RaycastHit grounded = (RaycastHit)RaycastAt();
+          //  Debug.Log("Is grounded!");
         }
         catch (Exception)
         {
+            if (arrow != null)
+            {
+                Destroy(arrow.gameObject);
+            }
+
             return;
         }
 

@@ -9,7 +9,8 @@ using DG.Tweening;
 using System;
 
 using TMPro;
-using UnityEditor;
+using UnityEditor.Events;
+using UnityEngine.Events;
 
 public class IntroSceneCode : MonoBehaviour
 {
@@ -31,6 +32,7 @@ public class IntroSceneCode : MonoBehaviour
     public int curr_level = 0;
     string dashes = ".,+-";
     Coroutine type_writer;
+
     
 
     void Awake()
@@ -54,13 +56,29 @@ public class IntroSceneCode : MonoBehaviour
         StartCoroutine(ReleasePlayer());
     }
 
+    public void PlayGame()
+    {
+        AnimateDisappear(BeginGame);
+    }
+
+    public void QuitGame()
+    {
+        AnimateDisappear(delegate {Application.Quit(); } );
+    }
+
+    void AnimateDisappear(UnityAction action)
+    {
+        player_rb.DOMove(player_rb.position + player_rb.linearVelocity * 5f, 0.5f).OnComplete(delegate
+        {
+            action.Invoke();
+        });
+    }
+
     IEnumerator ReleasePlayer()
     {
         yield return new WaitForSeconds(0.7f);
         player_rb.isKinematic = false;
-        player_rb.position = new Vector3(0f, -10.5f, 4f);
-        yield return new WaitForSeconds(6f);
-        game_title.Play("Fall");
+        player_rb.position = new Vector3(-1f, 14.45f, 4f);
     }
     
     public void LabelCurrLevel()
@@ -102,92 +120,6 @@ public class IntroSceneCode : MonoBehaviour
     public void BeginGame()
     {
         GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("SampleScene");
-    }
-
-    public void BeginLevelSelect()
-    {
-        StartCoroutine(DisappearButtons());
-    }
-
-    public void BeginLevelDisappear()
-    {
-        StartCoroutine(ReappearButtons());
-    }
-
-    /// <summary>
-    /// Forces the buttons to disappear 
-    /// <para> Uses DOMove to iterate through each button and re-locate them </para>
-    /// </summary>
-    /// <returns></returns>
-    IEnumerator DisappearButtons()
-    {
-        if (settings_handler.settings.animations)
-        {
-            for (int i = 0; i < buttons.Count; i++)
-            {
-                Transform curr_button = buttons[i].transform;
-                curr_button.DOMove(curr_button.position + new Vector3(0f, -300f, 0f), 0.35f).SetEase(Ease.InOutElastic);
-
-                yield return new WaitForSeconds(0.3f);
-            }
-
-            level_selector.DOLocalMove(appear_pos, 0.5f).SetEase(Ease.InOutElastic).OnComplete(LabelCurrLevel);
-        }
-        else
-        {
-            for (int i = 0; i < buttons.Count; i++)
-            {
-                Transform curr_button = buttons[i].transform;
-                curr_button.position = curr_button.position + new Vector3(0f, -300f, 0f);
-            }
-
-            LabelCurrLevel();
-            level_selector.localPosition = appear_pos;
-        }
-    }
-
-    /// <summary>
-    /// Forces the buttons to reappear on screen
-    /// <para> Uses DOMove to iterate through each button and re-locate them </para>
-    /// </summary>
-    /// <returns></returns>
-    IEnumerator ReappearButtons()
-    {
-        if (settings_handler.settings.animations)
-        {
-            level_selector.DOLocalMove(disappear_pos, 0.5f).SetEase(Ease.InOutElastic);
-            yield return new WaitForSeconds(0.3f);
-            level_label.text = "";
-            
-            if (type_writer != null)
-            {
-                StopCoroutine(type_writer);
-            }
-
-            for (int i = 0; i < buttons.Count; i++)
-            {
-                Transform curr_button = buttons[i].transform;
-                curr_button.DOMove(curr_button.position + new Vector3(0f, 300f, 0f), 0.35f).SetEase(Ease.InOutElastic);
-
-                yield return new WaitForSeconds(0.3f);
-            }
-        }
-        else
-        {
-            for (int i = 0; i < buttons.Count; i++)
-            {
-                Transform curr_button = buttons[i].transform;
-                curr_button.position = curr_button.position + new Vector3(0f, 300f, 0f);
-            }
-
-            level_label.text = "";
-            level_selector.localPosition = disappear_pos;
-        }
-    }
-
-    public void QuitGame()
-    {
-        Application.Quit();
     }
 }
 

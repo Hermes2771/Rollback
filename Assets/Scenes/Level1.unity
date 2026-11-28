@@ -7732,6 +7732,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timer_label: {fileID: 1183830570}
+  lsc: {fileID: 0}
 --- !u!4 &638111134
 Transform:
   m_ObjectHideFlags: 0
@@ -22093,8 +22094,6 @@ MonoBehaviour:
   arrow: {fileID: 0}
   arrow_prefab: {fileID: 1936143452012227212, guid: d94f9726259adb342bcf111e45bb356a, type: 3}
   raycast_dist: 1
-  negative_x: -90
-  pos_x: 90
 --- !u!4 &2020254371
 Transform:
   m_ObjectHideFlags: 0
@@ -22104,7 +22103,7 @@ Transform:
   m_GameObject: {fileID: 2020254368}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 61.4, y: 18, z: 0}
+  m_LocalPosition: {x: -4.77, y: 3.77, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
