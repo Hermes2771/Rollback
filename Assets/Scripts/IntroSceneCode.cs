@@ -21,7 +21,11 @@ public class IntroSceneCode : MonoBehaviour
     [SerializeField] Vector3 appear_pos;
     [SerializeField] Vector3 disappear_pos;
 
+    [Header("Player")]
+    [SerializeField] private Rigidbody player_rb;
+
     [Header("Level Selector")]
+    [SerializeField] private Animator game_title;
     [SerializeField] private LevelDictionary levels;
     [SerializeField] private TMP_Text level_label;
     public int curr_level = 0;
@@ -40,13 +44,25 @@ public class IntroSceneCode : MonoBehaviour
         }
 
         levels.InitalizeDict();
+        player_rb.isKinematic = true;
         
         if (settings_handler == null)
         {
             settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
         }
+
+        StartCoroutine(ReleasePlayer());
     }
 
+    IEnumerator ReleasePlayer()
+    {
+        yield return new WaitForSeconds(0.7f);
+        player_rb.isKinematic = false;
+        player_rb.position = new Vector3(0f, -10.5f, 4f);
+        yield return new WaitForSeconds(6f);
+        game_title.Play("Fall");
+    }
+    
     public void LabelCurrLevel()
     {
         if (settings_handler.settings.animations)
