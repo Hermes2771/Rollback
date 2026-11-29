@@ -23,7 +23,6 @@ public class PlayerCore : MonoBehaviour
     [Header("Arrow")]
     [SerializeField] private Transform arrow;
     [SerializeField] private Transform arrow_prefab;
-   // [SerializeField] private Transform real_arrow;
 
     [Header("Raycasting")]
     [SerializeField] private float raycast_dist;
