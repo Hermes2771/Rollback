@@ -6,6 +6,7 @@ using DG.Tweening;
 using System;
 
 using TMPro;
+using Unity.VisualScripting;
 
 public class IntroSceneCode : MonoBehaviour
 {
@@ -23,20 +24,33 @@ public class IntroSceneCode : MonoBehaviour
     [Header("Level Selector")]
     [SerializeField] private Animator game_title;
     [SerializeField] private List<LevelData> levels = new List<LevelData>();
-    [SerializeField] private List<Animator> created_levels = new List<Animator>();
     [SerializeField] private LevelSphere template_level;
     [SerializeField] private TMP_Text level_label;
-    public int curr_level = 0;
+    public int level_index = 1;
 
     [Header("Teleport Points")]
     [SerializeField] private Transform level_select;
     [SerializeField] private Transform main_screen;
     [SerializeField] private Transform quit_transport;
+
+    [Header("Materials")]
+    [SerializeField] private Material completed;
+    [SerializeField] private Material playable;
+    [SerializeField] private Material unplayable;
     
 
     void Awake()
     {
         player_rb.isKinematic = true;
+
+        int curr_level = PlayerPrefs.GetInt("CurrLevel");
+        level_index = curr_level;
+
+        if (curr_level == 0)
+        {
+            PlayerPrefs.SetInt("CurrLevel", 1);
+            level_index = 1;
+        }
         
         if (settings_handler == null)
         {
@@ -52,7 +66,7 @@ public class IntroSceneCode : MonoBehaviour
         if (player_core.player_state == PlayerStates.FreeMove)
         {
             scene_animator.Play("ToSelector");
-            SpitOut(level_select.position, -Vector3.forward * 5f);
+            SpitOut(level_select.position, -Vector3.right);
         }
     }
 
@@ -61,30 +75,35 @@ public class IntroSceneCode : MonoBehaviour
         if (player_core.player_state == PlayerStates.FreeMove)
         {
             scene_animator.Play("ToMain");
-            SpitOut(main_screen.position, Vector3.forward * 5f);
+            SpitOut(main_screen.position, Vector3.right);
         }
     }
 
     public void QuitGame()
     {
-        SpitOut(quit_transport.position, Vector3.forward * 5f);
+        SpitOut(quit_transport.position, Vector3.right);
     }
 
 
     IEnumerator DelayRelease(Vector3 dir)
     {
+        yield return null;
+        player_rb.linearVelocity = dir * 15f;
+        Debug.DrawRay(player_rb.position, dir * 50f, Color.red, 45f); // 
+
         yield return new WaitForSeconds(0.5f);
         player_core.player_state = PlayerStates.FreeMove;
-        player_rb.AddForce(dir * 8f, ForceMode.VelocityChange);
     }
 
     void SpitOut(Vector3 point, Vector3 dir)
     {
+        player_rb.isKinematic = true;
         player_core.player_state = PlayerStates.Frozen;
         player_rb.DOMove(point + dir, 0.5f).OnComplete(delegate
         {
-            player_rb.AddForce(dir * 8f, ForceMode.VelocityChange);
+            player_rb.isKinematic = false;
             StartCoroutine(DelayRelease(dir));
+          //  player_rb.AddForce(dir * Time.deltaTime * 5f, ForceMode.VelocityChange);
         });
     }
 
@@ -95,25 +114,44 @@ public class IntroSceneCode : MonoBehaviour
         player_rb.position = new Vector3(-1f, 14.45f, 4f);
     }
 
-    public void BeginGame()
-    {
-        GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("Level1");
-    }
-
     IEnumerator SpawnLevels()
     {
         for (int i = 0; i < levels.Count; i++)
         {
             LevelData curr = levels[i];
             LevelSphere new_sphere = Instantiate(template_level);
+            Material t = completed;
 
             new_sphere.transform.SetParent(null);
             new_sphere.my_animator.Play("Sink");
-            new_sphere.ChangeStatus(curr.completed, curr.index);
+            
 
+            if (level_index > curr.index)
+            {
+                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(0, curr.level_name);});
+                t = completed;
+            }
+            else if (level_index < curr.index)
+            {
+                new_sphere.coll_cb.enabled = false;
+                t = unplayable;
+            }
+
+            if (level_index == curr.index)
+            {
+                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(curr.index, curr.level_name);});
+                t = playable;
+            }
+
+            new_sphere.ChangeStatus(t, curr.index);
 
             yield return new WaitForSeconds(0.5f);
         }
+    }
+
+    public void BeginTargetLevel(int index, string scene_name)
+    {
+        GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadLevel(index, scene_name);
     }
 }
 

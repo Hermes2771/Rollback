@@ -21,6 +21,9 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private Vector3 end_pos;
     [SerializeField] private Vector3 cam_pos;
 
+    [Header("Materials")]
+    [SerializeField] private Material flipped_color;
+
     void Awake()
     {
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
@@ -41,18 +44,18 @@ public class LevelHandler : MonoBehaviour
 
         if (!level_flipped)
         {
-            Debug.Log("Enabling!");
             EnableAnimator();
             camera_controller.UnlockCamera();
             level_flipped = true;
 
             complete_level.transform.localPosition = end_pos;
+            complete_level.transform.GetComponent<Renderer>().material = flipped_color;
             scene_animator.Play("FlipLevel");
             StartCoroutine(DelayEnable());
         }
         else
         {
-            Debug.Log("Completed level!");
+            GameObject.FindAnyObjectByType<LoadingScreenCore>().CompleteLevel();
         }
     }
 
@@ -63,7 +66,6 @@ public class LevelHandler : MonoBehaviour
 
     public void DisableAnimator()
     {
-        Debug.Log("Disabling!");
         scene_animator.enabled = false;
     }
 

@@ -12,6 +12,9 @@ public class LoadingScreenCore : MonoBehaviour
     Color transparent;
     Color original;
 
+    [Header("Level States")]
+    int curr_level;
+
     [Header("Dont Destroy On Load")]
     static LoadingScreenCore instance;
 
@@ -46,6 +49,26 @@ public class LoadingScreenCore : MonoBehaviour
         on_finish.AddListener(load_action);
 
         BeginAppear();
+    }
+
+    public void CompleteLevel()
+    {
+        int curr = PlayerPrefs.GetInt("CurrLevel");
+        Debug.Log("Saved level is: "+ curr);
+        Debug.Log("Attempting to save: " + (curr + 1) + " which is: " + (curr <= curr_level + 1));
+
+        if (curr < curr_level + 1)
+        {
+            PlayerPrefs.SetInt("CurrLevel", curr_level + 1);
+        }
+
+        LoadScene("IntroScene");
+    }
+
+    public void LoadLevel(int index, string scene)
+    {
+        curr_level = index;
+        LoadScene(scene);
     }
 
     public void BeginAppear()
