@@ -7,6 +7,7 @@ using System;
 
 using TMPro;
 using Unity.VisualScripting;
+using UnityEditor.SearchService;
 
 public class IntroSceneCode : MonoBehaviour
 {
@@ -109,6 +110,7 @@ public class IntroSceneCode : MonoBehaviour
 
     IEnumerator ReleasePlayer()
     {
+        scene_animator.Play("PipeReleaseBall");
         yield return new WaitForSeconds(0.7f);
         player_rb.isKinematic = false;
         player_rb.position = new Vector3(-1f, 14.45f, 4f);

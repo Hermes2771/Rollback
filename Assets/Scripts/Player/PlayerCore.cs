@@ -78,13 +78,15 @@ public class PlayerCore : MonoBehaviour
         {
             try
             {
-                arrow.transform.position = transform.position + (dir * 3f);
+                Vector3 base_pos = transform.position + (dir * 3f);
                 stretch_pos = Input.mousePosition;
 
                 Vector3 cube_spos = Camera.main.WorldToScreenPoint(transform.position);
               //  Debug.Log("Cube pos: "+ cube_spos + ", mouse pos: "+ stretch_pos);
                 diff = Mathf.Sqrt(Mathf.Pow(cube_spos.x - stretch_pos.x, 2) + Mathf.Pow(cube_spos.y - stretch_pos.y, 2));
-                arrow.localScale = Vector3.Lerp(arrow_prefab.localScale, new Vector3(18.3f, 91f, 40f), Mathf.Lerp(0f, 1f, Mathf.Abs(diff) / 350f));
+                float lerp =  Mathf.Abs(diff) / 350f;
+                arrow.localScale = Vector3.Lerp(arrow_prefab.localScale, new Vector3(18.3f, 91f, 40f), Mathf.Lerp(0f, 1f, lerp));
+                arrow.position = base_pos + Vector3.Lerp(Vector3.zero, arrow.forward * 3f, lerp);
             }
             catch (Exception)
             {
@@ -133,12 +135,7 @@ public class PlayerCore : MonoBehaviour
         }
 
         arrow = Instantiate(arrow_prefab);
-/* 
-        Vector3 curr_pos = Input.mousePosition;
-        curr_pos.z = 15f;
 
-        end_pos = Camera.main.ScreenToWorldPoint(curr_pos);
- */
         end_pos = Camera.main.WorldToScreenPoint(transform.position);
         dir = -(Input.mousePosition - end_pos);
         dir.z = 0f;
