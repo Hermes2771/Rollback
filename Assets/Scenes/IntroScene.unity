@@ -248,10 +248,10 @@ MonoBehaviour:
   - level_name: Level1
     index: 1
     completed: 0
-  - level_name: Level2
+  - level_name: Level1
     index: 2
     completed: 0
-  - level_name: Level3
+  - level_name: Level1
     index: 3
     completed: 0
   template_level: {fileID: 253659672805636012, guid: b01f35c98b34f1c48b3d7e0dbfbed8c1, type: 3}
