@@ -21,9 +21,7 @@ public class LevelHandler : MonoBehaviour
     [Header("Position Data")]
     [SerializeField] private Vector3 end_pos;
     [SerializeField] private Vector3 cam_pos;
-
-    [Header("Materials")]
-    [SerializeField] private Material flipped_color;
+    [SerializeField] private Animator level_ball;
 
 
     void Start()
@@ -48,12 +46,12 @@ public class LevelHandler : MonoBehaviour
         if (!level_flipped)
         {
             EnableAnimator();
+            level_ball.Play("Flip");
             camera_controller.UnlockCamera();
             level_flipped = true;
             Time.timeScale = 0f;
 
             complete_level.transform.localPosition = end_pos;
-            complete_level.transform.GetComponent<Renderer>().material = flipped_color;
             scene_animator.Play("FlipLevel");
             StartCoroutine(DelayEnable());
         }
