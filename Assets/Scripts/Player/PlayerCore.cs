@@ -35,6 +35,7 @@ public class PlayerCore : MonoBehaviour
 
     void Update()
     {
+        if (player_state != PlayerStates.FreeMove) return;
         PlayerInputs();
     }
     
@@ -84,7 +85,7 @@ public class PlayerCore : MonoBehaviour
                 Vector3 cube_spos = Camera.main.WorldToScreenPoint(transform.position);
               //  Debug.Log("Cube pos: "+ cube_spos + ", mouse pos: "+ stretch_pos);
                 diff = Mathf.Sqrt(Mathf.Pow(cube_spos.x - stretch_pos.x, 2) + Mathf.Pow(cube_spos.y - stretch_pos.y, 2));
-                float lerp =  Mathf.Abs(diff) / 350f;
+                float lerp =  Mathf.Abs(diff) / 300f;
                 arrow.localScale = Vector3.Lerp(arrow_prefab.localScale, new Vector3(18.3f, 91f, 40f), Mathf.Lerp(0f, 1f, lerp));
                 arrow.position = base_pos + Vector3.Lerp(Vector3.zero, arrow.forward * 3f, lerp);
             }
@@ -111,7 +112,7 @@ public class PlayerCore : MonoBehaviour
         if (Input.GetMouseButtonUp(0) || Mouse.current.leftButton.wasReleasedThisFrame)
         {
             player_rb.linearVelocity = Vector3.zero;
-            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * Mathf.Lerp(1f, 3f, Mathf.Abs(diff) / 350f), 15f);
+            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * Mathf.Lerp(1f, 3f, Mathf.Abs(diff) / 300f), 15f);
 
             player_rb.AddForce(max_throw, ForceMode.VelocityChange);
             dir = Vector3.zero;

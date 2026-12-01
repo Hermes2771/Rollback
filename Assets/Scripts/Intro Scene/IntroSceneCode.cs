@@ -6,9 +6,6 @@ using DG.Tweening;
 using System;
 
 using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.SearchService;
-
 public class IntroSceneCode : MonoBehaviour
 {
     [SerializeField] private Animator scene_animator;
@@ -28,6 +25,9 @@ public class IntroSceneCode : MonoBehaviour
     [SerializeField] private LevelSphere template_level;
     [SerializeField] private TMP_Text level_label;
     public int level_index = 1;
+
+    [Header("Transform References")]
+    [SerializeField] private Transform main_cam;
 
     [Header("Teleport Points")]
     [SerializeField] private Transform level_select;
@@ -59,6 +59,10 @@ public class IntroSceneCode : MonoBehaviour
         }
 
         StartCoroutine(ReleasePlayer());
+    }
+
+    void Start()
+    {
         StartCoroutine(SpawnLevels());
     }
 
@@ -83,6 +87,7 @@ public class IntroSceneCode : MonoBehaviour
     public void QuitGame()
     {
         SpitOut(quit_transport.position, Vector3.right);
+        Application.Quit();
     }
 
 
@@ -112,12 +117,15 @@ public class IntroSceneCode : MonoBehaviour
     {
         scene_animator.Play("PipeReleaseBall");
         yield return new WaitForSeconds(0.7f);
+
+        player_core.player_state = PlayerStates.FreeMove;
         player_rb.isKinematic = false;
         player_rb.position = new Vector3(-1f, 14.45f, 4f);
     }
 
     IEnumerator SpawnLevels()
     {
+        yield return new WaitForSeconds(0.3f);
         for (int i = 0; i < levels.Count; i++)
         {
             LevelData curr = levels[i];
@@ -130,7 +138,7 @@ public class IntroSceneCode : MonoBehaviour
 
             if (level_index > curr.index)
             {
-                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(0, curr.level_name);});
+                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(new_sphere.transform, 0, curr.level_name);});
                 t = completed;
             }
             else if (level_index < curr.index)
@@ -141,7 +149,7 @@ public class IntroSceneCode : MonoBehaviour
 
             if (level_index == curr.index)
             {
-                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(curr.index, curr.level_name);});
+                new_sphere.coll_cb.on_coll.AddListener(delegate {BeginTargetLevel(new_sphere.transform, curr.index, curr.level_name);});
                 t = playable;
             }
 
@@ -151,8 +159,33 @@ public class IntroSceneCode : MonoBehaviour
         }
     }
 
-    public void BeginTargetLevel(int index, string scene_name)
+    public void BeginTargetLevel(Transform my_ball, int index, string scene_name)
     {
+        StartCoroutine(LerpBall(my_ball, index, scene_name));
+    }
+
+    IEnumerator LerpBall(Transform ball, int index, string scene_name)
+    {
+        float frames = 0;
+        float max_frames = 120f;
+        float div = 0;
+
+        scene_animator.enabled = false;
+
+        Time.timeScale = 0f;
+
+        while (frames < max_frames)
+        {
+            frames++;
+            div = frames / max_frames;
+            
+            player_rb.transform.position = Vector3.Lerp(player_rb.transform.position, ball.position, div);
+            player_rb.transform.localScale = Vector3.Lerp(player_rb.transform.localScale, new Vector3(0.2f, 0.2f, 0.2f), div);
+            yield return null;
+        }
+        
+        main_cam.DOMove(ball.position, 2f).SetUpdate(true);
+        main_cam.DOLookAt(ball.position, 0.5f).SetUpdate(true);
         GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadLevel(index, scene_name);
     }
 }

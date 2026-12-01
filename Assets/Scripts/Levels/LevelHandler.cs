@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections;
 using DG.Tweening;
+using System;
 
 public class LevelHandler : MonoBehaviour
 {
@@ -24,18 +25,20 @@ public class LevelHandler : MonoBehaviour
     [Header("Materials")]
     [SerializeField] private Material flipped_color;
 
-    void Awake()
+
+    void Start()
     {
-        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+        Time.timeScale = 1f;
         camera_controller.LockCamera();
         scene_animator.enabled = false;
+        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
     }
 
     void Update()
     {
         if (level_frozen) return;
         time += Time.deltaTime;
-        UpdateTimer(Mathf.Round((time / 60)) + ":" + (Mathf.Round(time)) + ":" + (Mathf.Round(time * 1000f) / 1000f).ToString().Split(".")[1]);
+        UpdateTimer((Mathf.Round(time * 1000f) / 1000f).ToString());
     }
 
     public void CheckLevelStatus()
@@ -47,6 +50,7 @@ public class LevelHandler : MonoBehaviour
             EnableAnimator();
             camera_controller.UnlockCamera();
             level_flipped = true;
+            Time.timeScale = 0f;
 
             complete_level.transform.localPosition = end_pos;
             complete_level.transform.GetComponent<Renderer>().material = flipped_color;
@@ -66,6 +70,7 @@ public class LevelHandler : MonoBehaviour
 
     public void DisableAnimator()
     {
+        Time.timeScale = 1f;
         scene_animator.enabled = false;
     }
 

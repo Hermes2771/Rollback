@@ -85,7 +85,7 @@ public class LoadingScreenCore : MonoBehaviour
 
     void ChangeLSC(Color new_color)
     {
-        main_image.DOColor(new_color, 1.5f).OnComplete(
+        main_image.DOColor(new_color, 1.5f).SetUpdate(true).OnComplete(
             delegate {
                 on_finish.Invoke();
             }
