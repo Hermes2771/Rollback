@@ -6,8 +6,10 @@ using DG.Tweening;
 using System;
 
 using TMPro;
+using UnityEngine.ProBuilder.Shapes;
 public class IntroSceneCode : MonoBehaviour
 {
+    [SerializeField] private Animator pipe_animator;
     [SerializeField] private Animator scene_animator;
 
     [Header("Settings")]
@@ -115,7 +117,7 @@ public class IntroSceneCode : MonoBehaviour
 
     IEnumerator ReleasePlayer()
     {
-        scene_animator.Play("PipeReleaseBall");
+        pipe_animator.Play("Release");
         yield return new WaitForSeconds(0.7f);
 
         player_core.player_state = PlayerStates.FreeMove;

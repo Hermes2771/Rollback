@@ -7,10 +7,20 @@ using System;
 
 public class LevelHandler : MonoBehaviour
 {
+
+    [Header("States")]
     bool level_frozen = false;
     bool level_flipped = false;
     [SerializeField] private TMP_Text timer_label;
     float time;
+
+    [Header("Player")]
+    [SerializeField] private Rigidbody player_rb;
+    [SerializeField] private PlayerCore player_core;
+
+    [Header("Animations")]
+    [SerializeField] private Animator pipe_animator;
+    [SerializeField] private Animator level_ball;
 
     [Header("Component References")]
     [SerializeField] private LoadingScreenCore lsc;
@@ -21,15 +31,34 @@ public class LevelHandler : MonoBehaviour
     [Header("Position Data")]
     [SerializeField] private Vector3 end_pos;
     [SerializeField] private Vector3 cam_pos;
-    [SerializeField] private Animator level_ball;
+    [SerializeField] private Transform spawn_pos;
 
-
+    void Awake()
+    {
+        level_frozen = true;
+        scene_animator.enabled = false;
+        player_rb.transform.position = spawn_pos.transform.position;
+        player_rb.isKinematic = true;
+        UpdateTimer("Get Ready...");
+    }
     void Start()
     {
         Time.timeScale = 1f;
-        camera_controller.LockCamera();
-        scene_animator.enabled = false;
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+
+        StartCoroutine(ReleasePlayer());
+    }
+
+    IEnumerator ReleasePlayer()
+    {
+        yield return new WaitForSeconds(1f);
+        pipe_animator.Play("Release");
+        yield return new WaitForSeconds(0.7f);
+
+        player_rb.isKinematic = false;
+        player_core.player_state = PlayerStates.FreeMove;
+        player_rb.AddForce(new Vector3(5f, 1f, 0f) * Time.deltaTime * 500f, ForceMode.VelocityChange);
+        level_frozen = false;
     }
 
     void Update()
