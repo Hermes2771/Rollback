@@ -86,6 +86,13 @@ public class LevelHandler : MonoBehaviour
     }
     public void RestartLevel()
     {
-        lsc.LoadScene(SceneManager.GetActiveScene().name);
+        try
+        {
+            lsc.LoadScene(SceneManager.GetActiveScene().name);
+        }
+        catch (Exception)
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 }
