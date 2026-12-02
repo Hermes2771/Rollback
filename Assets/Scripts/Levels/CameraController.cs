@@ -30,6 +30,7 @@ public class CameraController : MonoBehaviour
 
     public void UnlockCamera()
     {
+        Debug.Log("Unlocking camera.");
         state = CameraState.Unlocked;
     }
 }

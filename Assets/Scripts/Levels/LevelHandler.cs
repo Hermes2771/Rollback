@@ -79,6 +79,7 @@ public class LevelHandler : MonoBehaviour
             level_ball.Play("Flip");
             camera_controller.UnlockCamera();
             level_flipped = true;
+            player_rb.linearVelocity = Vector3.zero;
             Time.timeScale = 0f;
 
             complete_level.transform.localPosition = end_pos;
