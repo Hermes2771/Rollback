@@ -57,7 +57,7 @@ public class LevelHandler : MonoBehaviour
 
         player_rb.isKinematic = false;
         player_core.player_state = PlayerStates.FreeMove;
-        player_rb.AddForce(new Vector3(5f, 1f, 0f) * Time.deltaTime * 500f, ForceMode.VelocityChange);
+        player_rb.linearVelocity = new Vector3(15f, 0f, 0f);
         level_frozen = false;
     }
 

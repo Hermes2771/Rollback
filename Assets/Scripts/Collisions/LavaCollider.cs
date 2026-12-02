@@ -8,6 +8,8 @@ public class LavaCollider : MonoBehaviour
 
     [SerializeField] private Rigidbody player_rb;
     [SerializeField] private CameraController camera_ctrl;
+    bool killing = false;
+
     void Awake()
     {
         if (player_rb == null)
@@ -23,9 +25,10 @@ public class LavaCollider : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         Transform hit = other.transform;
-        if (hit.CompareTag("Player"))
+        if (hit.CompareTag("Player") && !killing)
         {
-            Vector3 velocity = player_rb.linearVelocity;
+            killing = true;
+            
             camera_ctrl.state = CameraState.Unlocked;
 
             ParticleSystem splash_sfx = Instantiate(splash);
@@ -34,10 +37,7 @@ public class LavaCollider : MonoBehaviour
 
             player_rb.isKinematic = true;
 
-            hit.DOMove(hit.position + (velocity * 10f), 1f).OnComplete(delegate
-            {
-                level_handler.RestartLevel();
-            });
+            level_handler.RestartLevel();
         }
     }
 }

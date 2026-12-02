@@ -249,7 +249,7 @@ MonoBehaviour:
   - level_name: Level1
     index: 1
     completed: 0
-  - level_name: Level1
+  - level_name: Level2
     index: 2
     completed: 0
   - level_name: Level1
