@@ -12,6 +12,7 @@ public class LevelHandler : MonoBehaviour
     bool level_frozen = false;
     bool level_flipped = false;
     [SerializeField] private TMP_Text timer_label;
+    [SerializeField] private string anim_name;
     float time;
 
     [Header("Player")]
@@ -81,7 +82,7 @@ public class LevelHandler : MonoBehaviour
             Time.timeScale = 0f;
 
             complete_level.transform.localPosition = end_pos;
-            scene_animator.Play("FlipLevel");
+            scene_animator.Play(anim_name);
             StartCoroutine(DelayEnable());
         }
         else

@@ -11038,9 +11038,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timer_label: {fileID: 1183830570}
+  anim_name: FlipLevel
   player_rb: {fileID: 2020254369}
   player_core: {fileID: 2020254370}
-  pipe_animator: {fileID: 0}
+  pipe_animator: {fileID: 2051616936}
   level_ball: {fileID: 1844051706}
   lsc: {fileID: 0}
   scene_animator: {fileID: 289630092}
