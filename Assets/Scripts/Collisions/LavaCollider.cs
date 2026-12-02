@@ -32,10 +32,8 @@ public class LavaCollider : MonoBehaviour
             camera_ctrl.state = CameraState.Unlocked;
 
             ParticleSystem splash_sfx = Instantiate(splash);
-            splash_sfx.transform.position = player_rb.position;
+            splash_sfx.transform.position = player_rb.position - new Vector3(0f, player_rb.transform.localScale.y / 2, 0f);
             splash_sfx.Play();
-
-            player_rb.isKinematic = true;
 
             level_handler.RestartLevel();
         }
