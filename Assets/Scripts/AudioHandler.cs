@@ -32,10 +32,25 @@ public class AudioHandler : MonoBehaviour
 {
     public AudioDict audio_dict;
     [SerializeField] private AudioMixer audio_mixer;
+    static private AudioHandler instance;
 
     void Awake()
     {
+        DDOL();
         audio_dict.InitalizeDict();
+    }
+
+    void DDOL()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+        }
+        else
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
     }
 
     public void PlaySFX(Vector3 pos, string audio_name)
@@ -43,6 +58,7 @@ public class AudioHandler : MonoBehaviour
         try
         {
             audio_mixer.GetFloat("SFXVolume", out float volume);
+            Debug.Log("SFX Volume");
             AudioSource.PlayClipAtPoint(audio_dict.pairs[audio_name], pos, volume + 15f);
         }
         catch (Exception)

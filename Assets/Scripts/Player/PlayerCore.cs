@@ -1,6 +1,4 @@
 using System;
-using System.Drawing;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public enum PlayerStates {None, FreeMove, Frozen}
@@ -12,6 +10,7 @@ public class PlayerCore : MonoBehaviour
 
     [Header("Component References")]
     [SerializeField] private Rigidbody player_rb;
+    [SerializeField] private AudioHandler audio_handler;
 
     [Header("Throw Data")]
     [SerializeField] private Vector3 start_pos;
@@ -31,6 +30,7 @@ public class PlayerCore : MonoBehaviour
     void Awake()
     {
         ground_mask = 1 << LayerMask.NameToLayer("Ground");
+        audio_handler = GameObject.FindAnyObjectByType<AudioHandler>();
     }
 
     void Update()
@@ -125,6 +125,8 @@ public class PlayerCore : MonoBehaviour
             {
                 
             }
+
+            audio_handler.PlaySFX(transform.position, "PlayerShoot");
         }
     }
 

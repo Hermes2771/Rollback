@@ -5,6 +5,12 @@ public class TrampolineCollider : MonoBehaviour
 {
     [SerializeField] private float boop_power;
     [SerializeField] bool cd = true;
+    [SerializeField] private AudioHandler audio_handler;
+
+    void Awake()
+    {
+        audio_handler = GameObject.FindAnyObjectByType<AudioHandler>();
+    }
 
     void OnCollisionEnter(Collision collision)
     {
@@ -15,6 +21,7 @@ public class TrampolineCollider : MonoBehaviour
             Rigidbody rb = hit.root.GetComponent<Rigidbody>();
             rb.AddForce(transform.up * Time.deltaTime * boop_power, ForceMode.VelocityChange);
             StartCoroutine(Cooldown());
+            audio_handler.PlaySFX(Camera.main.transform.position, "TrampolineBump");
         }
     }
 

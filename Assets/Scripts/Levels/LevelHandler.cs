@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections;
-using DG.Tweening;
 using System;
 
 public class LevelHandler : MonoBehaviour
@@ -31,7 +30,6 @@ public class LevelHandler : MonoBehaviour
 
     [Header("Position Data")]
     [SerializeField] private Vector3 end_pos;
-    [SerializeField] private Vector3 cam_pos;
     [SerializeField] private Transform spawn_pos;
 
     void Awake()
@@ -56,6 +54,7 @@ public class LevelHandler : MonoBehaviour
         pipe_animator.Play("Release");
         yield return new WaitForSeconds(0.7f);
 
+        GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
         player_rb.isKinematic = false;
         player_core.player_state = PlayerStates.FreeMove;
         player_rb.linearVelocity = new Vector3(15f, 0f, 0f);
@@ -89,6 +88,7 @@ public class LevelHandler : MonoBehaviour
         else
         {
             GameObject.FindAnyObjectByType<LoadingScreenCore>().CompleteLevel();
+            GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "Win");
         }
     }
 

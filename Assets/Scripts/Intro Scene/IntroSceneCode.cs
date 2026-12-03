@@ -1,12 +1,10 @@
 using UnityEngine;
 using System.Collections;
-
 using System.Collections.Generic;
 using DG.Tweening;
 using System;
-
 using TMPro;
-using UnityEngine.ProBuilder.Shapes;
+
 public class IntroSceneCode : MonoBehaviour
 {
     [SerializeField] private Animator pipe_animator;
@@ -122,6 +120,7 @@ public class IntroSceneCode : MonoBehaviour
 
         player_core.player_state = PlayerStates.FreeMove;
         player_rb.isKinematic = false;
+        GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
         player_rb.position = new Vector3(-1f, 14.45f, 4f);
     }
 

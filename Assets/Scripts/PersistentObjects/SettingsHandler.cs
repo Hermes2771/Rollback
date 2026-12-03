@@ -2,6 +2,7 @@ using System;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [Serializable]
@@ -23,14 +24,13 @@ public class SettingsHandler : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private GameObject main_panel;
+    [SerializeField] private LoadingScreenCore lsc;
     public Settings settings;
     static SettingsHandler instance;
     bool is_open;
 
     [Header("Component References")]
     [SerializeField] private AudioMixer mixer;
-    [SerializeField] private Button anim_bttn; // Controls whether animations will play
-    [SerializeField] private Button vfx_bttn; // Controls whether VFX / Post Processing is enabled
     [SerializeField] private Slider sfx_slider; // Controls the sound effects volume
     [SerializeField] private Slider music_slider; // Controls the music volume
 
@@ -38,13 +38,27 @@ public class SettingsHandler : MonoBehaviour
     {
         DDOL();
         LoadDefaults();
-        ChangeButtonIcon(settings.animations, anim_bttn);
 
         sfx_slider.onValueChanged.AddListener(delegate {UpdateVolume("SFXVolume", sfx_slider.value); });
         music_slider.onValueChanged.AddListener(delegate {UpdateVolume("MusicVolume", music_slider.value); });
 
         UpdateVolume("SFXVolume", sfx_slider.value);
         UpdateVolume("MusicVolume", music_slider.value);
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (main_panel.activeSelf)
+            {
+                CloseSettings();
+            }
+            else
+            {
+                OpenSettings();
+            }
+        }
     }
 
     void DDOL()
@@ -60,6 +74,20 @@ public class SettingsHandler : MonoBehaviour
         }
     }
 
+    public void ToMainMenu()
+    {
+        try
+        {
+            lsc.LoadScene("IntroScene");
+        }
+        catch (Exception)
+        {
+            GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("IntroScene");
+        }
+
+        CloseSettings();
+    }
+
     void UpdateVolume(string volume_name, float new_value)
     {
         mixer.SetFloat(volume_name, new_value);
@@ -67,31 +95,17 @@ public class SettingsHandler : MonoBehaviour
 
     void LoadDefaults()
     {
-        settings.animations = true;
         settings.sfx_volume = 100f;
         settings.music_volume = 100f;
     }
 
-    public void FlipStatus()
+    public void CloseSettings()
     {
-        is_open = !is_open;
-        OpenSettings(is_open);
+        main_panel.SetActive(false);
     }
 
-    void OpenSettings(bool status)
+    public void OpenSettings()
     {
-        main_panel.SetActive(status);
-        is_open = status;
-    }
-
-    public void FlipAnimations()
-    {
-        settings.animations = !settings.animations;
-        ChangeButtonIcon(settings.animations, anim_bttn);
-    }
-
-    void ChangeButtonIcon(bool active, Button bttn)
-    {
-        bttn.image.color = (active) ? Color.green : Color.red;
+        main_panel.SetActive(true);
     }
 }

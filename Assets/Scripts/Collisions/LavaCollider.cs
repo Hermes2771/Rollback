@@ -37,6 +37,8 @@ public class LavaCollider : MonoBehaviour
             camera_ctrl.state = CameraState.Unlocked;
             player_core.player_state = PlayerStates.Frozen;
 
+            GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "Death");
+
             if (particles)
             {
                 ParticleSystem splash_sfx = Instantiate(splash);
