@@ -10,11 +10,6 @@ public class IntroSceneCode : MonoBehaviour
     [SerializeField] private Animator pipe_animator;
     [SerializeField] private Animator scene_animator;
 
-    [Header("Settings")]
-    [SerializeField] private SettingsHandler settings_handler;
-    [SerializeField] Vector3 appear_pos;
-    [SerializeField] Vector3 disappear_pos;
-
     [Header("Player")]
     [SerializeField] private Rigidbody player_rb;
     [SerializeField] private PlayerCore player_core;
@@ -28,6 +23,8 @@ public class IntroSceneCode : MonoBehaviour
 
     [Header("Transform References")]
     [SerializeField] private Transform main_cam;
+
+    [Header("Camera Positions")]
     [SerializeField] private Transform cmain_point;
     [SerializeField] private Transform clevels_point; // Camera point to see levels 
     [SerializeField] private Transform ctimes_point; // Camera point for times;
@@ -59,14 +56,9 @@ public class IntroSceneCode : MonoBehaviour
             PlayerPrefs.SetInt("CurrLevel", 1);
             level_index = 1;
         }
-        
-        if (settings_handler == null)
-        {
-            settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
-        }
 
         StartCoroutine(ReleasePlayer());
-        LoadTimes();
+        StartCoroutine(LoadTimes());
     }
 
     void Start()
@@ -128,7 +120,6 @@ public class IntroSceneCode : MonoBehaviour
         {
             player_rb.isKinematic = false;
             StartCoroutine(DelayRelease(dir));
-          //  player_rb.AddForce(dir * Time.deltaTime * 5f, ForceMode.VelocityChange);
         });
     }
 
@@ -151,23 +142,25 @@ public class IntroSceneCode : MonoBehaviour
         }
     }
 
-    void LoadTimes()
+    IEnumerator LoadTimes()
     {
+        yield return new WaitForSeconds(0.1f);
         string text = "";
         int levels = 3;
 
-        for (int i = 0; i < levels; i++)
+        for (int i = 1; i < levels + 1; i++)
         {
             float best_time = PlayerPrefs.GetFloat("Level" + i);
 
             if (best_time > 0)
             {
-                text += "Level" + i + ": " + best_time + "\n";
+                text += "Level " + i + ": " + best_time + "\n";
             }
             else
             {
-                text += "Level" + i + ": null \n";
+                text += "Level " + i + ": null \n";
             }
+            yield return null;
         }
 
         times_display.text = text;
@@ -176,6 +169,7 @@ public class IntroSceneCode : MonoBehaviour
     IEnumerator SpawnLevels()
     {
         yield return new WaitForSeconds(0.3f);
+
         for (int i = 0; i < levels.Count; i++)
         {
             LevelData curr = levels[i];

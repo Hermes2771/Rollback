@@ -58,7 +58,6 @@ public class AudioHandler : MonoBehaviour
         try
         {
             audio_mixer.GetFloat("SFXVolume", out float volume);
-            Debug.Log("SFX Volume");
             AudioSource.PlayClipAtPoint(audio_dict.pairs[audio_name], pos, volume + 15f);
         }
         catch (Exception)

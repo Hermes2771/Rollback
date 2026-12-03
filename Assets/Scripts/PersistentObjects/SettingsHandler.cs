@@ -1,31 +1,14 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Audio;
-using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
-[Serializable]
-public class Settings
-{
-    public bool animations;
-    public float sfx_volume;
-    public float music_volume;
-
-    public Settings(bool animations, float sfx_volume, float music_volume)
-    {
-        this.animations = animations;
-        this.sfx_volume = sfx_volume;
-        this.music_volume = music_volume;
-    }
-}
 
 public class SettingsHandler : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private GameObject main_panel;
     [SerializeField] private LoadingScreenCore lsc;
-    public Settings settings;
     static SettingsHandler instance;
     bool is_open;
 
@@ -37,10 +20,26 @@ public class SettingsHandler : MonoBehaviour
     void Start()
     {
         DDOL();
-        LoadDefaults();
 
         sfx_slider.onValueChanged.AddListener(delegate {UpdateVolume("SFXVolume", sfx_slider.value); });
         music_slider.onValueChanged.AddListener(delegate {UpdateVolume("MusicVolume", music_slider.value); });
+
+        bool first_save = PlayerPrefs.GetInt("Loaded") == 0;
+
+        if (!first_save)
+        {
+            float sfx_vol = PlayerPrefs.GetFloat("SFXVolume");
+            float music_vol = PlayerPrefs.GetFloat("MusicVolume");
+
+            sfx_slider.value = sfx_vol;
+            music_slider.value = music_vol;
+        }
+        else
+        {
+            PlayerPrefs.SetInt("Loaded", 1);
+            PlayerPrefs.SetFloat("SFXVolume", 70);
+            PlayerPrefs.SetFloat("MusicVolume", 0);
+        }
 
         UpdateVolume("SFXVolume", sfx_slider.value);
         UpdateVolume("MusicVolume", music_slider.value);
@@ -88,15 +87,24 @@ public class SettingsHandler : MonoBehaviour
         CloseSettings();
     }
 
+    public void RestartLevel()
+    {
+         try
+        {
+            lsc.LoadScene(SceneManager.GetActiveScene().name);
+        }
+        catch (Exception)
+        {
+            GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        CloseSettings();
+    }
+
     void UpdateVolume(string volume_name, float new_value)
     {
         mixer.SetFloat(volume_name, new_value);
-    }
-
-    void LoadDefaults()
-    {
-        settings.sfx_volume = 100f;
-        settings.music_volume = 100f;
+        PlayerPrefs.SetFloat(volume_name, new_value);
     }
 
     public void CloseSettings()

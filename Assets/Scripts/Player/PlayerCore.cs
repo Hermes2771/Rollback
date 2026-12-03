@@ -7,6 +7,7 @@ public class PlayerCore : MonoBehaviour
 {
     public PlayerStates player_state;
     public float throw_force;
+    public float range;
 
     [Header("Component References")]
     [SerializeField] private Rigidbody player_rb;
@@ -27,16 +28,60 @@ public class PlayerCore : MonoBehaviour
     [SerializeField] private float raycast_dist;
     int ground_mask;
 
+    private Vector3 min_size;
+    private Vector3 max_size;
+
     void Awake()
     {
         ground_mask = 1 << LayerMask.NameToLayer("Ground");
         audio_handler = GameObject.FindAnyObjectByType<AudioHandler>();
+
+        min_size = new Vector3(arrow_prefab.localScale.x, arrow_prefab.localScale.y, arrow_prefab.localScale.z / 2);
+        max_size = new Vector3(18.3f, 91f, 40f);
     }
 
     void Update()
     {
         if (player_state != PlayerStates.FreeMove) return;
         PlayerInputs();
+    }
+
+    void LateUpdate()
+    {
+        if (player_state != PlayerStates.FreeMove) return;
+        if (Input.GetMouseButton(0))
+        {
+            try
+            {
+                Vector3 base_pos = transform.position + (dir * 3f);
+                stretch_pos = Input.mousePosition;
+
+                Vector3 cube_spos = Camera.main.WorldToScreenPoint(transform.position);
+              //  Debug.Log("Cube pos: "+ cube_spos + ", mouse pos: "+ stretch_pos);
+                diff = Mathf.Sqrt(Mathf.Pow(cube_spos.x - stretch_pos.x, 2) + Mathf.Pow(cube_spos.y - stretch_pos.y, 2));
+                float lerp =  Mathf.Abs(diff) / range;
+                arrow.localScale = Vector3.Lerp(min_size, max_size, Mathf.Lerp(0f, 1f, lerp));
+                arrow.position = base_pos + Vector3.Lerp(Vector3.zero, arrow.forward * 3f, lerp);
+            }
+            catch (Exception)
+            {
+                
+            }
+        }
+        else
+        {
+            if (arrow != null)
+            {
+                try
+                {
+                    Destroy(arrow.gameObject);
+                }
+                catch (Exception)
+                {
+                    
+                }
+            }
+        }
     }
     
     RaycastHit? RaycastAt()
@@ -75,46 +120,12 @@ public class PlayerCore : MonoBehaviour
         }
         
 
-        if (Input.GetMouseButton(0))
-        {
-            try
-            {
-                Vector3 base_pos = transform.position + (dir * 3f);
-                stretch_pos = Input.mousePosition;
-
-                Vector3 cube_spos = Camera.main.WorldToScreenPoint(transform.position);
-              //  Debug.Log("Cube pos: "+ cube_spos + ", mouse pos: "+ stretch_pos);
-                diff = Mathf.Sqrt(Mathf.Pow(cube_spos.x - stretch_pos.x, 2) + Mathf.Pow(cube_spos.y - stretch_pos.y, 2));
-                float lerp =  Mathf.Abs(diff) / 200f;
-                arrow.localScale = Vector3.Lerp(arrow_prefab.localScale, new Vector3(18.3f, 91f, 40f), Mathf.Lerp(0f, 1f, lerp));
-                arrow.position = base_pos + Vector3.Lerp(Vector3.zero, arrow.forward * 3f, lerp);
-            }
-            catch (Exception)
-            {
-                
-            }
-        }
-        else
-        {
-            if (arrow != null)
-            {
-                try
-                {
-                    Destroy(arrow.gameObject);
-                }
-                catch (Exception)
-                {
-                    
-                }
-            }
-        }
-
         if (Input.GetMouseButtonUp(0) || Mouse.current.leftButton.wasReleasedThisFrame)
         {
             player_rb.linearVelocity = Vector3.zero;
-            Vector3 max_throw = Vector3.ClampMagnitude(dir * Time.deltaTime * throw_force * Mathf.Lerp(1f, 3f, Mathf.Abs(diff) / 200f), 15f);
+            Vector3 max_throw = Vector3.ClampMagnitude(dir * throw_force * Mathf.Lerp(0.2f, 3f, Mathf.Abs(diff) / range), 15f);
 
-            player_rb.AddForce(max_throw, ForceMode.VelocityChange);
+            player_rb.linearVelocity = max_throw;
             dir = Vector3.zero;
             
             try

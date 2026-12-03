@@ -76,7 +76,7 @@ public class LevelHandler : MonoBehaviour
         {
             EnableAnimator();
             level_ball.Play("Flip");
-            camera_controller.UnlockCamera();
+         //   camera_controller.UnlockCamera();
             level_flipped = true;
             player_rb.linearVelocity = Vector3.zero;
             Time.timeScale = 0f;
@@ -87,8 +87,21 @@ public class LevelHandler : MonoBehaviour
         }
         else
         {
-            GameObject.FindAnyObjectByType<LoadingScreenCore>().CompleteLevel();
+            level_frozen = true;
+            CheckTime();
+            lsc.CompleteLevel();
             GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "Win");
+        }
+    }
+
+    void CheckTime()
+    {
+        string curr_scene = SceneManager.GetActiveScene().name;
+        float best_time = PlayerPrefs.GetFloat(curr_scene);
+
+        if (best_time < time)
+        {
+            PlayerPrefs.SetFloat(curr_scene, time);
         }
     }
 
