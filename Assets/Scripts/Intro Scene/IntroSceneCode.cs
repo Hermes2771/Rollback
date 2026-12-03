@@ -28,16 +28,23 @@ public class IntroSceneCode : MonoBehaviour
 
     [Header("Transform References")]
     [SerializeField] private Transform main_cam;
+    [SerializeField] private Transform cmain_point;
+    [SerializeField] private Transform clevels_point; // Camera point to see levels 
+    [SerializeField] private Transform ctimes_point; // Camera point for times;
 
     [Header("Teleport Points")]
     [SerializeField] private Transform level_select;
     [SerializeField] private Transform main_screen;
-    [SerializeField] private Transform quit_transport;
+    [SerializeField] private Transform times_transport;
+    [SerializeField] private Transform main_time_transport;
 
     [Header("Materials")]
     [SerializeField] private Material completed;
     [SerializeField] private Material playable;
     [SerializeField] private Material unplayable;
+
+    [Header("Fastest Times")]
+    [SerializeField] private TMP_Text times_display;
     
 
     void Awake()
@@ -59,6 +66,7 @@ public class IntroSceneCode : MonoBehaviour
         }
 
         StartCoroutine(ReleasePlayer());
+        LoadTimes();
     }
 
     void Start()
@@ -70,7 +78,7 @@ public class IntroSceneCode : MonoBehaviour
     {
         if (player_core.player_state == PlayerStates.FreeMove)
         {
-            scene_animator.Play("ToSelector");
+            main_cam.DOMove(clevels_point.position, 1f).SetUpdate(true);
             SpitOut(level_select.position, -Vector3.right);
         }
     }
@@ -79,17 +87,28 @@ public class IntroSceneCode : MonoBehaviour
     {
         if (player_core.player_state == PlayerStates.FreeMove)
         {
-            scene_animator.Play("ToMain");
+            main_cam.DOMove(cmain_point.position, 1f).SetUpdate(true);
             SpitOut(main_screen.position, Vector3.right);
         }
     }
 
-    public void QuitGame()
+    public void TimesToMain() // Please do not use code like this in a real game, ideally my system is more modular and I don't need to code like this
     {
-        SpitOut(quit_transport.position, Vector3.right);
-        Application.Quit();
+        if (player_core.player_state == PlayerStates.FreeMove)
+        {
+            main_cam.DOMove(cmain_point.position, 1f).SetUpdate(true);
+            SpitOut(main_time_transport.position, -Vector3.right);
+        }
     }
 
+    public void ToTimes()
+    {
+        if (player_core.player_state == PlayerStates.FreeMove)
+        {
+            main_cam.DOMove(ctimes_point.position, 1f).SetUpdate(true);
+            SpitOut(times_transport.position, Vector3.right);
+        }
+    }
 
     IEnumerator DelayRelease(Vector3 dir)
     {
@@ -120,8 +139,38 @@ public class IntroSceneCode : MonoBehaviour
 
         player_core.player_state = PlayerStates.FreeMove;
         player_rb.isKinematic = false;
-        GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
         player_rb.position = new Vector3(-1f, 14.45f, 4f);
+
+        try
+        {
+            GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
+        }
+        catch (Exception)
+        {
+            
+        }
+    }
+
+    void LoadTimes()
+    {
+        string text = "";
+        int levels = 3;
+
+        for (int i = 0; i < levels; i++)
+        {
+            float best_time = PlayerPrefs.GetFloat("Level" + i);
+
+            if (best_time > 0)
+            {
+                text += "Level" + i + ": " + best_time + "\n";
+            }
+            else
+            {
+                text += "Level" + i + ": null \n";
+            }
+        }
+
+        times_display.text = text;
     }
 
     IEnumerator SpawnLevels()

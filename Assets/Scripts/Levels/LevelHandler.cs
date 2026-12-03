@@ -54,11 +54,11 @@ public class LevelHandler : MonoBehaviour
         pipe_animator.Play("Release");
         yield return new WaitForSeconds(0.7f);
 
-        GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
         player_rb.isKinematic = false;
         player_core.player_state = PlayerStates.FreeMove;
         player_rb.linearVelocity = new Vector3(15f, 0f, 0f);
         level_frozen = false;
+        GameObject.FindAnyObjectByType<AudioHandler>().PlaySFX(Camera.main.transform.position, "PipeRelease");
     }
 
     void Update()
